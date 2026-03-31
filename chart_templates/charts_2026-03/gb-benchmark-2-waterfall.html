@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waterfall – GB BESS Benchmark</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'DM Sans', sans-serif; background: #FFFFFF; color: #333333; }
+    .chart-wrapper { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 24px 24px 16px 24px; }
+    .chart-header { margin-bottom: 2px; }
+    .chart-header h1 { font-size: 21px; font-weight: 400; line-height: 1.3; color: #333333; margin: 0; }
+    .chart-header h1 b { font-weight: 700; }
+    .chart-subheader { font-size: 14px; font-weight: 400; color: #4a4a4a; margin-top: 6px; line-height: 1.3; }
+    .toggle-row { display: flex; align-items: center; gap: 0; margin-top: 10px; margin-bottom: 2px; }
+    .toggle-btn { padding: 4px 12px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; border: 1.5px solid #333333; cursor: pointer; transition: all 0.15s; background: #fff; color: #333333; }
+    .toggle-btn:first-child { border-radius: 6px 0 0 6px; border-right: none; }
+    .toggle-btn:last-child { border-radius: 0 6px 6px 0; }
+    .toggle-btn.active { background: #333333; color: #fff; }
+    .toggle-btn:hover:not(.active) { background: #f5f5f5; }
+    #chart { flex: 1; min-height: 0; width: 100%; }
+    .chart-footer { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10px; gap: 16px; }
+    .chart-footer-left { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .chart-source { font-size: 11px; color: #AAAAAA; line-height: 1.4; }
+    .chart-note { font-size: 11px; color: #AAAAAA; line-height: 1.4; }
+    .chart-wordmark { font-size: 22px; font-weight: 700; color: #333333; letter-spacing: 0.25em; white-space: nowrap; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="chart-wrapper">
+    <div class="chart-header">
+      <h1>The <b style="color:#27ac60">reserve</b> was the only service to grow, partially offsetting a £1.0k/MW/year <b style="color:#e85f37">cm</b> reduction</h1>
+      <div class="chart-subheader">Changes in revenue (£k/MW/year)</div>
+    </div>
+    <div id="chart"></div>
+    <div class="chart-footer">
+      <div class="chart-footer-left">
+        <div class="chart-source">Source: Modo Energy</div>
+        <div class="chart-note">Note: Note: Changes in monthly revenue from February to March, split by market</div>
+      </div>
+      <div class="chart-wordmark">MODOENERGY</div>
+    </div>
+  </div>
+  <script>
+
+    var febTotal = 0.0;
+    var deltas = [{"label":"cm","value":-1034.282226606305},{"label":"imbalance","value":-416.7826691426485},{"label":"wholesale","value":-318.78368772965314},{"label":"reserve","value":754.5472451137421},{"label":"frequency_response","value":5635.847164595223},{"label":"bm","value":24176.143864956302}];
+    var janTotal = febTotal - deltas.reduce(function(s,d){ return s+d.value; }, 0);
+
+    var xLabels = ['February'];
+    var bases = [0], heights = [janTotal];
+    var colors = ['#a074fb'];
+    var labels = ['£' + Math.round(janTotal/1000) + 'k'];
+    var runningTop = janTotal;
+
+    deltas.forEach(function(d) {
+      xLabels.push(d.label);
+      if (d.value < 0) {
+        bases.push(runningTop + d.value);
+        heights.push(Math.abs(d.value));
+        colors.push('#e85f37');
+        labels.push('-£' + (Math.abs(d.value)/1000).toFixed(1) + 'k');
+      } else {
+        bases.push(runningTop);
+        heights.push(d.value);
+        colors.push('#27ac60');
+        labels.push('£' + (d.value/1000).toFixed(1) + 'k');
+      }
+      runningTop += d.value;
+    });
+
+    xLabels.push('March');
+    bases.push(0); heights.push(febTotal);
+    colors.push('#a074fb');
+    labels.push('£' + Math.round(febTotal/1000) + 'k');
+
+    var baseTrace = {
+      x: xLabels, y: bases, type: 'bar',
+      marker: { color: 'rgba(0,0,0,0)' }, hoverinfo: 'skip', showlegend: false
+    };
+    var barTrace = {
+      x: xLabels, y: heights, type: 'bar',
+      marker: { color: colors }, text: labels, textposition: 'outside',
+      textfont: { family: 'DM Sans', size: 11, color: '#333333' },
+      cliponaxis: false, hovertemplate: '%{x}: %{text}<extra></extra>', showlegend: false
+    };
+    var connX = [], connY = [], run = janTotal;
+    for (var i = 0; i < deltas.length; i++) {
+      connX.push(xLabels[i], xLabels[i+1], null);
+      connY.push(run, run, null); run += deltas[i].value;
+    }
+    connX.push(xLabels[xLabels.length-2], xLabels[xLabels.length-1], null);
+    connY.push(run, run, null);
+    var connTrace = {
+      x: connX, y: connY, type: 'scatter', mode: 'lines',
+      line: { color: '#E8E8E8', width: 1, dash: 'dot' },
+      hoverinfo: 'skip', showlegend: false
+    };
+
+    var layout = {
+      hovermode: 'closest', font: { family: 'DM Sans' },
+      margin: { t: 30, r: 20, b: 40, l: 0, pad: 0 },
+      showlegend: false, barmode: 'stack', bargap: 0.3,
+      xaxis: { tickfont: { size: 11 }, fixedrange: true },
+      yaxis: {
+        automargin: true, gridcolor: '#E8E8E8', zeroline: true,
+        zerolinecolor: '#E8E8E8', tickprefix: '£', separatethousands: true,
+        fixedrange: true
+      },
+      plot_bgcolor: 'rgba(0,0,0,0)', paper_bgcolor: 'rgba(0,0,0,0)'
+    };
+    Plotly.newPlot('chart', [baseTrace, barTrace, connTrace], layout,
+      { responsive: true, displayModeBar: false, staticPlot: false });
+    window.addEventListener('resize', function() { Plotly.Plots.resize('chart'); });
+
+  </script>
+</body>
+</html>

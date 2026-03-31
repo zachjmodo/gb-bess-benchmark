@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revenue Stack – GB BESS Benchmark</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'DM Sans', sans-serif; background: #FFFFFF; color: #333333; }
+    .chart-wrapper { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 24px 24px 16px 24px; }
+    .chart-header { margin-bottom: 2px; }
+    .chart-header h1 { font-size: 21px; font-weight: 400; line-height: 1.3; color: #333333; margin: 0; }
+    .chart-header h1 b { font-weight: 700; }
+    .chart-subheader { font-size: 14px; font-weight: 400; color: #4a4a4a; margin-top: 6px; line-height: 1.3; }
+    .toggle-row { display: flex; align-items: center; gap: 0; margin-top: 10px; margin-bottom: 2px; }
+    .toggle-btn { padding: 4px 12px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; border: 1.5px solid #333333; cursor: pointer; transition: all 0.15s; background: #fff; color: #333333; }
+    .toggle-btn:first-child { border-radius: 6px 0 0 6px; border-right: none; }
+    .toggle-btn:last-child { border-radius: 0 6px 6px 0; }
+    .toggle-btn.active { background: #333333; color: #fff; }
+    .toggle-btn:hover:not(.active) { background: #f5f5f5; }
+    #chart { flex: 1; min-height: 0; width: 100%; }
+    .chart-footer { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10px; gap: 16px; }
+    .chart-footer-left { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .chart-source { font-size: 11px; color: #AAAAAA; line-height: 1.4; }
+    .chart-note { font-size: 11px; color: #AAAAAA; line-height: 1.4; }
+    .chart-wordmark { font-size: 22px; font-weight: 700; color: #333333; letter-spacing: 0.25em; white-space: nowrap; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="chart-wrapper">
+    <div class="chart-header">
+      <h1><b style="color:#a074fb">Wholesale</b> losses drag revenues to £70k/MW/year, the lowest in the index's history</h1>
+      <div class="chart-subheader">Revenues (£k/MW/year)</div>
+    </div>
+    <div id="chart"></div>
+    <div class="chart-footer">
+      <div class="chart-footer-left">
+        <div class="chart-source">Source: Modo Energy</div>
+        <div class="chart-note">Note: Note: ME BESS GB revenues since Feb-25</div>
+      </div>
+      <div class="chart-wordmark">MODOENERGY</div>
+    </div>
+  </div>
+  <script>
+
+    var months = ["Feb-25","Mar-25","Apr-25","May-25","Jun-25","Jul-25","Aug-25","Sep-25","Oct-25","Nov-25","Dec-25","Jan-26","Feb-26","Mar-26"];
+    var cm = [8547.12314249413,7888.063327517248,6999.754214920793,6354.026515203671,6366.458980819755,6311.803219920872,6059.9856162161295,5954.257731413812,8408.46533207514,9557.501272608424,9657.766258676396,9921.894500392209,9203.087955584753,8168.805728978448];
+    var fr = [20816.943166586407,24259.150472342393,24864.086783346378,22932.24119489527,22495.06068321871,16870.06476438207,19616.016767118923,27050.506659263036,29768.6856246109,23283.060067236074,14899.12475344548,14572.594623221481,11236.087994944566,16871.93515953979];
+    var wholesale = [5878.862004285747,21642.848908405987,26168.75071774483,22781.70079890318,24439.775539390786,13341.371623682253,15691.57694173432,15438.701579448623,13427.083744514335,5543.108318421136,6791.418209469011,4583.310105994743,-6304.33589476181,-6623.119582491463];
+    var bm = [27527.84740839452,13874.26508002454,4917.030282846928,5780.121937742937,16252.078000429627,12561.430683846986,12790.487567376076,16348.965038681248,16026.592068642718,13518.580334479211,10403.016980213262,16342.832170106583,21991.375086488795,46167.5189514451];
+    var reserve = [12765.863972741592,9087.196705659439,6629.706680145296,6006.107084825843,5665.14188791682,5698.824483533129,4894.037161595317,5049.18118004103,5160.448836340595,4593.211859043427,3372.662064047631,4055.310610738538,2533.091329246847,3287.6385743605892];
+    var imbalance = [2620.6158748541716,2445.169099820945,2526.5684801174675,1490.0490961952173,1046.695458518598,1010.0427565777006,1802.2896985532307,953.1208486106827,3511.1007637104144,2634.3686805623315,3983.0151125536054,4317.267861371923,2868.9121179817585,2452.12944883911];
+    var totalLabels = ["\u00a378k","\u00a379k","\u00a372k","\u00a365k","\u00a376k","\u00a356k","\u00a361k","\u00a371k","\u00a376k","\u00a359k","\u00a349k","\u00a354k","\u00a342k","\u00a370k"];
+
+    var commonBar = {
+      type: 'bar', hovertemplate: '%{data.name}: £%{y:,.0f}<extra></extra>'
+    };
+    var trace1 = Object.assign({}, commonBar, {
+      x: months, y: cm, name: 'Capacity Market', marker: { color: '#00B0F0' }
+    });
+    var trace2 = Object.assign({}, commonBar, {
+      x: months, y: fr, name: 'Frequency Response', marker: { color: '#4338ca' }
+    });
+    var trace3 = Object.assign({}, commonBar, {
+      x: months, y: wholesale, name: 'Wholesale', marker: { color: '#a074fb' }
+    });
+    var trace4 = Object.assign({}, commonBar, {
+      x: months, y: bm, name: 'Balancing Mechanism', marker: { color: '#c5aafd' }
+    });
+    var trace5 = Object.assign({}, commonBar, {
+      x: months, y: reserve, name: 'Reserve', marker: { color: '#f87171' }
+    });
+    var trace6 = Object.assign({}, commonBar, {
+      x: months, y: imbalance, name: 'Imbalance', marker: { color: '#b91e3d' },
+      text: totalLabels, textposition: 'outside',
+      textfont: { family: 'DM Sans', size: 11, color: '#333333' }, cliponaxis: false
+    });
+
+    var layout = {
+      barmode: 'stack', bargap: 0.25,
+      margin: { t: 10, r: 20, b: 40, l: 0, pad: 0 },
+      font: { family: 'DM Sans' },
+      hovermode: 'x unified',
+      legend: { orientation: 'h', x: 0, xanchor: 'left', y: 1.02, yanchor: 'bottom',
+                 font: { size: 12 }, traceorder: 'reversed' },
+      xaxis: { tickfont: { size: 11 }, fixedrange: true },
+      yaxis: {
+        automargin: true, gridcolor: '#E8E8E8', zeroline: true,
+        zerolinecolor: '#E8E8E8',
+        tickvals: Array.from({length: 12}, function(_, i) { return (i-2)*10000 }),
+        ticktext: Array.from({length: 12}, function(_, i) {
+          var v = (i-2)*10000; return (v<0?'-':'') + '£' + Math.abs(v/1000) + 'k';
+        }),
+        separatethousands: true, fixedrange: true,
+        range: [-10000, 90000]
+      },
+      plot_bgcolor: 'rgba(0,0,0,0)', paper_bgcolor: 'rgba(0,0,0,0)'
+    };
+
+    Plotly.newPlot('chart', [trace1,trace2,trace3,trace4,trace5,trace6], layout,
+      { responsive: true, displayModeBar: false, staticPlot: false });
+    window.addEventListener('resize', function() { Plotly.Plots.resize('chart'); });
+
+  </script>
+</body>
+</html>
