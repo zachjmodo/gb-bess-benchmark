@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.modoenergy.incremental-collection</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/zachjennings/Library/CloudStorage/GoogleDrive-zach@modoenergy.com/Shared drives/Modo Energy Shared Drive/01 - Product/10 - Research/02 - Research Projects/Benchmark automation 2/incremental_collection.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/zachjennings/Library/CloudStorage/GoogleDrive-zach@modoenergy.com/Shared drives/Modo Energy Shared Drive/01 - Product/10 - Research/02 - Research Projects/Benchmark automation 2</string>
+
+    <!-- Run every 3 days (259200 seconds) -->
+    <key>StartInterval</key>
+    <integer>259200</integer>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/incremental-collection-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/incremental-collection-stderr.log</string>
+
+    <!-- Don't run if laptop is on battery -->
+    <key>LowPriorityIO</key>
+    <true/>
+</dict>
+</plist>

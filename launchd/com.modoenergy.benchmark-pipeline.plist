@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Label: unique identifier for this job -->
+    <key>Label</key>
+    <string>com.modoenergy.benchmark-pipeline</string>
+
+    <!-- Program + arguments -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/zachjennings/Library/CloudStorage/GoogleDrive-zach@modoenergy.com/Shared drives/Modo Energy Shared Drive/01 - Product/10 - Research/02 - Research Projects/Benchmark automation/run_benchmark_pipeline.py</string>
+    </array>
+
+    <!-- Working directory -->
+    <key>WorkingDirectory</key>
+    <string>/Users/zachjennings/Library/CloudStorage/GoogleDrive-zach@modoenergy.com/Shared drives/Modo Energy Shared Drive/01 - Product/10 - Research/02 - Research Projects/Benchmark automation</string>
+
+    <!-- Schedule: 8:00 AM on the 1st of every month -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Day</key>
+        <integer>1</integer>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- Log output -->
+    <key>StandardOutPath</key>
+    <string>/tmp/benchmark-pipeline-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/benchmark-pipeline-stderr.log</string>
+
+    <!-- Run if Mac was asleep when scheduled -->
+    <key>StartInterval</key>
+    <integer>0</integer>
+
+    <!-- Environment variables -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    </dict>
+</dict>
+</plist>
